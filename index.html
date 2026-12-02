@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COPE Conecta | Caja de Herramientas para Practicantes</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cope: {
+              navy: '#0F2C59',
+              blue: '#1E4E8C',
+              sky: '#EBF3FA',
+              sage: '#2D6A4F',
+              mint: '#D8F3DC',
+              amber: '#D97706',
+              cream: '#FAF9F6',
+              sand: '#F3F1EC',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1E293B;
+      scroll-behavior: smooth;
+    }
+
+    /* Animaciones suaves */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animación círculo de respiración 4-7-8 */
+    .breath-circle {
+      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1), background-color 1s ease;
+    }
+    .breath-inhale {
+      transform: scale(1.45);
+      background-color: #2D6A4F;
+    }
+    .breath-hold {
+      transform: scale(1.45);
+      background-color: #1E4E8C;
+    }
+    .breath-exhale {
+      transform: scale(1);
+      background-color: #52B788;
+      transition: transform 8s cubic-bezier(0.4, 0, 0.2, 1), background-color 1.5s ease;
+    }
+
+    /* Scrollbar estilizada */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row antialiased selection:bg-cope-mint selection:text-cope-navy">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MOBILE HEADER -->
+  <header class="lg:hidden sticky top-0 z-40 bg-cope-navy text-white px-4 py-3 flex items-center justify-between shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center font-display font-bold text-white shadow">
+        CC
+      </div>
+      <div>
+        <h1 class="font-display font-bold text-base leading-tight">COPE Conecta</h1>
+        <p class="text-[11px] text-blue-200">Guía de Acompañamiento Psicosocial</p>
+      </div>
+    </div>
+    <button id="mobile-menu-btn" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition" aria-label="Abrir menú">
+      <i data-lucide="menu" class="w-6 h-6"></i>
+    </button>
+  </header>
+
+  <!-- MOBILE DRAWER OVERLAY -->
+  <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden backdrop-blur-xs" onclick="toggleMobileMenu()"></div>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-cope-navy text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl shrink-0">
+    <div>
+      <!-- Brand -->
+      <div class="p-6 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center font-display font-extrabold text-lg text-white shadow-lg">
+            CC
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-lg tracking-tight">COPE Conecta</h1>
+            <span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              Prácticas Psicología • UNAD
+            </span>
+          </div>
+        </div>
+        <button class="lg:hidden text-white/70 hover:text-white" onclick="toggleMobileMenu()">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Global Quick Search -->
+      <div class="p-4">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-blue-300 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="global-search" placeholder="Buscar herramienta, frase..." 
+            class="w-full bg-white/10 text-sm text-white placeholder-blue-200/70 pl-9 pr-3 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-emerald-400 focus:bg-white/15 transition">
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="px-3 space-y-1 overflow-y-auto max-h-[calc(100vh-230px)]" id="main-nav">
+        <button onclick="navigateTo('inicio')" data-tab="inicio" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition text-left bg-white/15 text-white shadow-xs">
+          <i data-lucide="compass" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+          <span>Inicio y Bienvenida</span>
+        </button>
+
+        <button onclick="navigateTo('estructura')" data-tab="estructura" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white transition text-left">
+          <i data-lucide="git-commit-horizontal" class="w-5 h-5 text-sky-300 shrink-0"></i>
+          <span>Estructura de Sesión</span>
+        </button>
+
+        <button onclick="navigateTo('herramientas')" data-tab="herramientas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white transition text-left">
+          <i data-lucide="briefcase-medical" class="w-5 h-5 text-amber-300 shrink-0"></i>
+          <span>Banco de Herramientas</span>
+        </button>
+
+        <button onclick="navigateTo('preguntas')" data-tab="preguntas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white transition text-left">
+          <i data-lucide="message-square-heart" class="w-5 h-5 text-rose-300 shrink-0"></i>
+          <span>Preguntas Poderosas</span>
+        </button>
+
+        <button onclick="navigateTo('videoteca')" data-tab="videoteca" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white transition text-left">
+          <i data-lucide="play-circle" class="w-5 h-5 text-purple-300 shrink-0"></i>
+          <span>Videoteca Formativa</span>
+        </button>
+
+        <button onclick="navigateTo('decalogo')" data-tab="decalogo" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white transition text-left">
+          <i data-lucide="award" class="w-5 h-5 text-teal-300 shrink-0"></i>
+          <span>Decálogo y Bitácora</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Footer Note in Sidebar -->
+    <div class="p-4 m-3 rounded-2xl bg-white/5 border border-white/10">
+      <p class="text-xs text-blue-100 leading-relaxed">
+        <strong class="text-emerald-300 block mb-0.5">Legado de Prácticas</strong>
+        Recurso creado de practicantes para practicantes del Proyecto COPE.
+      </p>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 max-w-6xl mx-auto w-full">
+
+    <!-- ==================== 1. INICIO / BIENVENIDA ==================== -->
+    <section id="tab-inicio" class="tab-section fade-in space-y-8">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-cope-navy via-cope-blue to-cope-sage text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-semibold tracking-wide text-emerald-200">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>PRODUCTO DE CIERRE DE PRÁCTICAS • PROYECTO COPE</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight">
+            Bienvenido/a a <span class="text-emerald-300">COPE Conecta</span>: tu brújula para acompañar con sentido humano.
+          </h2>
+          <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+            Sabemos lo que se siente abrir la cámara o iniciar una sesión por primera vez: las ganas de ayudar, las dudas sobre qué preguntar y el temor a quedarse sin herramientas. Esta guía reúne aprendizajes reales, dinámicas aplicables y estrategias prácticas para que cada encuentro con tus usuarios sea cercano, estructurado y transformador.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button onclick="navigateTo('estructura')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition flex items-center gap-2 shadow-md cursor-pointer">
+              <i data-lucide="wand-2" class="w-4 h-4"></i>
+              Planificar mi próxima sesión
+            </button>
+            <button onclick="navigateTo('herramientas')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-medium text-sm transition flex items-center gap-2 backdrop-blur-xs cursor-pointer">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+              Explorar dinámicas interactivas
+            </button>
+          </div>
+        </div>
+        <!-- Decorative SVG Circles -->
+        <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full bg-emerald-400/10 pointer-events-none"></div>
+        <div class="absolute right-12 -top-12 w-40 h-40 rounded-full bg-sky-300/10 pointer-events-none"></div>
+      </div>
+
+      <!-- 4 Pilares del Acertamiento -->
+      <div>
+        <div class="mb-4">
+          <h3 class="font-display text-xl font-bold text-cope-navy">Los 4 Pilares del Acertamiento en COPE</h3>
+          <p class="text-sm text-slate-600">Claves fundamentales para construir un espacio seguro y efectivo desde el rol formativo.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-cope-sage flex items-center justify-center mb-3">
+              <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-display font-bold text-slate-800 text-base mb-1">1. Empatía y Vínculo Genuino</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Antes de buscar soluciones, el usuario necesita sentirse visto y comprendido. Validar su emoción sin juzgar ni minimizar ("Entiendo que esta carga se sienta abrumadora") abre la puerta al cambio real.
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-xl bg-sky-100 text-cope-blue flex items-center justify-center mb-3">
+              <i data-lucide="ear" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-display font-bold text-slate-800 text-base mb-1">2. Escucha Activa y Reflejo</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Escuchar no es esperar turno para dar un consejo. Implica parafrasear lo que el usuario expresa, identificar emociones subyacentes y devolver preguntas que le ayuden a escucharse a sí mismo.
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3">
+              <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-display font-bold text-slate-800 text-base mb-1">3. Estructura con Flexibilidad</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Tener un objetivo claro evita que la sesión se vuelva una charla informal sin rumbo, pero la sensibilidad humana nos permite adaptar el plan si el usuario llega atravesando una crisis puntual.
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-3">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-display font-bold text-slate-800 text-base mb-1">4. Ética y Claridad del Rol</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              En COPE brindamos <strong>orientación y acompañamiento psicosocial</strong>, no psicoterapia clínica. Reconocer nuestros alcances, cuidar la confidencialidad y activar rutas de remisión cuando sea necesario es actuar con ética.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checklist Interactivo Antes de Iniciar Sesión -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cope-sage">Preparación Pre-Sesión</span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-cope-navy">Checklist: Antes de iniciar tu encuentro</h3>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="checklist-counter" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-cope-sky text-cope-navy">
+              0 / 5 listos
+            </span>
+            <button onclick="resetChecklist()" class="text-xs text-slate-500 hover:text-cope-navy underline cursor-pointer">
+              Reiniciar
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5" id="pre-session-checklist">
+          <!-- Renderizado dinámico por JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. GUÍA DE ESTRUCTURA DE SESIÓN ==================== -->
+    <section id="tab-estructura" class="tab-section hidden fade-in space-y-8">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-cope-sage">Metodología Paso a Paso</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-cope-navy mt-1">Estructura de una Sesión Efectiva</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">
+          Una sesión bien distribuida brinda seguridad tanto al usuario como al practicante. Explora cada fase o utiliza el generador para armar tu guion personalizado.
+        </p>
+      </div>
+
+      <!-- Línea de Tiempo Interactiva (4 Fases) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border-t-4 border-sky-500 shadow-xs border border-slate-200/70">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">Fase 1</span>
+            <span class="text-xs font-medium text-slate-500 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 5-10 min</span>
+          </div>
+          <h3 class="font-display font-bold text-slate-800 mb-2">Encuadre y Rompehielo</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">
+            Saludo cálido, verificación de conexión/privacidad, recordatorio breve de confidencialidad y revisión rápida de cómo llega hoy el usuario.
+          </p>
+          <div class="p-2.5 rounded-xl bg-slate-50 text-xs text-slate-700 italic">
+            "¿En una palabra o del 1 al 10, cómo llega tu energía a este espacio hoy?"
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border-t-4 border-indigo-500 shadow-xs border border-slate-200/70">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Fase 2</span>
+            <span class="text-xs font-medium text-slate-500 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 15-20 min</span>
+          </div>
+          <h3 class="font-display font-bold text-slate-800 mb-2">Exploración y Focalización</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">
+            Escucha activa de la situación actual, seguimiento a compromisos previos y acuerdo conjunto sobre el foco prioritario de la sesión.
+          </p>
+          <div class="p-2.5 rounded-xl bg-slate-50 text-xs text-slate-700 italic">
+            "De todo lo que me cuentas, ¿qué es lo que más te gustaría aclarar hoy?"
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border-t-4 border-emerald-600 shadow-xs border border-slate-200/70">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Fase 3</span>
+            <span class="text-xs font-medium text-slate-500 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 15-20 min</span>
+          </div>
+          <h3 class="font-display font-bold text-slate-800 mb-2">Desarrollo y Herramienta</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">
+            Aplicación de una dinámica práctica (matriz, semáforo, respiración, red de apoyo) para que el usuario construya alternativas propias.
+          </p>
+          <div class="p-2.5 rounded-xl bg-slate-50 text-xs text-slate-700 italic">
+            "Probemos organizar estas tareas juntos para ver qué puedes soltar hoy."
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border-t-4 border-amber-500 shadow-xs border border-slate-200/70">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Fase 4</span>
+            <span class="text-xs font-medium text-slate-500 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 5-10 min</span>
+          </div>
+          <h3 class="font-display font-bold text-slate-800 mb-2">Cierre y Compromisos</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">
+            Síntesis de lo trabajado, definición de un micro-compromiso realista para la semana, retroalimentación y agendamiento.
+          </p>
+          <div class="p-2.5 rounded-xl bg-slate-50 text-xs text-slate-700 italic">
+            "¿Con qué idea principal te quedas hoy y qué primer paso pequeño darás?"
+          </div>
+        </div>
+      </div>
+
+      <!-- Generador Interactivo de Plan de Sesión -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-cope-navy text-white p-6">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="sparkles" class="w-5 h-5 text-emerald-400"></i>
+            <h3 class="font-display text-xl font-bold">Generador Inteligente de Plan de Sesión</h3>
+          </div>
+          <p class="text-blue-200 text-sm mt-1">Selecciona el tema central y el tiempo disponible para obtener una guía estructurada lista para usar.</p>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="session-goal" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                1. Objetivo / Temática de la Sesión
+              </label>
+              <select id="session-goal" onchange="generateSessionPlan()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-cope-blue focus:bg-white transition">
+                <option value="encuadre">Primera Sesión: Encuadre, Vínculo y Exploración Inicial</option>
+                <option value="tiempo">Gestión del Tiempo, Procrastinación y Sobrecarga</option>
+                <option value="emocional">Regulación Emocional, Ansiedad y Estrés</option>
+                <option value="culpa">Autocrítica, Culpa vs. Responsabilidad Personal</option>
+                <option value="proyecto">Proyecto de Vida, Motivación y Toma de Decisiones</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="session-duration" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                2. Duración Estimada del Encuentro
+              </label>
+              <select id="session-duration" onchange="generateSessionPlan()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-cope-blue focus:bg-white transition">
+                <option value="30">30 minutos (Sesión focalizada / seguimiento)</option>
+                <option value="45" selected>45 minutos (Duración estándar recomendada)</option>
+                <option value="60">60 minutos (Sesión profunda / primera vez)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Resultado Generado -->
+          <div id="generated-plan-output" class="rounded-2xl bg-cope-cream border border-slate-200 p-5 sm:p-6 space-y-4">
+            <!-- Renderizado dinámico -->
+          </div>
+
+          <div class="flex flex-wrap justify-end gap-3">
+            <button onclick="copyGeneratedPlan()" class="px-5 py-2.5 rounded-xl bg-cope-navy hover:bg-cope-blue text-white text-sm font-semibold transition flex items-center gap-2 cursor-pointer shadow-xs">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              Copiar Esquema al Portapapeles
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. BANCO DE HERRAMIENTAS INTERACTIVAS ==================== -->
+    <section id="tab-herramientas" class="tab-section hidden fade-in space-y-8">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-cope-sage">Dinámicas Proyectables en Sesión</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-cope-navy mt-1">Banco de Herramientas Interactivas</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">
+          No solo teoría: utiliza estos simuladores directamente durante tus sesiones virtuales compartiendo pantalla con el usuario, o practícalos antes de tu encuentro.
+        </p>
+      </div>
+
+      <!-- Selector de Herramienta Activa -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="tool-selector-cards">
+        <button onclick="selectTool('eisenhower')" id="btn-tool-eisenhower" class="tool-selector-btn text-left p-4 rounded-2xl border-2 border-cope-navy bg-white shadow-sm transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="p-2 rounded-xl bg-blue-100 text-cope-navy"><i data-lucide="layout-grid" class="w-5 h-5"></i></span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Interactivo</span>
+          </div>
+          <h3 class="font-display font-bold text-slate-800 text-sm">Matriz de Eisenhower</h3>
+          <p class="text-xs text-slate-500 mt-1">Priorización urgente vs. importante.</p>
+        </button>
+
+        <button onclick="selectTool('semaforo')" id="btn-tool-semaforo" class="tool-selector-btn text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="p-2 rounded-xl bg-amber-100 text-amber-700"><i data-lucide="scale" class="w-5 h-5"></i></span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Interactivo</span>
+          </div>
+          <h3 class="font-display font-bold text-slate-800 text-sm">Culpa vs. Responsabilidad</h3>
+          <p class="text-xs text-slate-500 mt-1">Transformador de diálogo interno.</p>
+        </button>
+
+        <button onclick="selectTool('regulacion')" id="btn-tool-regulacion" class="tool-selector-btn text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="p-2 rounded-xl bg-emerald-100 text-cope-sage"><i data-lucide="wind" class="w-5 h-5"></i></span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Guiado</span>
+          </div>
+          <h3 class="font-display font-bold text-slate-800 text-sm">Pausa y Termómetro</h3>
+          <p class="text-xs text-slate-500 mt-1">Respiración 4-7-8 y Grounding 5-4-3-2-1.</p>
+        </button>
+
+        <button onclick="selectTool('redes')" id="btn-tool-redes" class="tool-selector-btn text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="p-2 rounded-xl bg-purple-100 text-purple-700"><i data-lucide="network" class="w-5 h-5"></i></span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Sistémico</span>
+          </div>
+          <h3 class="font-display font-bold text-slate-800 text-sm">Mapa de Redes y Áreas</h3>
+          <p class="text-xs text-slate-500 mt-1">Enfoque ecológico y recursos vitales.</p>
+        </button>
+      </div>
+
+      <!-- CONTENEDOR DE HERRAMIENTA ACTIVA -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        
+        <!-- HERRAMIENTA 1: MATRIZ DE EISENHOWER -->
+        <div id="tool-panel-eisenhower" class="tool-panel space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <h3 class="font-display text-xl font-bold text-cope-navy">Matriz de Eisenhower (Gestión del Tiempo)</h3>
+              <p class="text-sm text-slate-600 mt-1">
+                <strong>¿Cuándo usarla?</strong> Cuando el usuario dice "no me alcanza el día", "todo es para ya" o procrastina por sentirse abrumado. Escribe sus pendientes reales y clasifícalos juntos.
+              </p>
+            </div>
+            <button onclick="resetEisenhowerDemo()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 cursor-pointer">
+              Cargar ejemplos de práctica
+            </button>
+          </div>
+
+          <!-- Formulario agregar tarea -->
+          <form onsubmit="addEisenhowerTask(event)" class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="eisenhower-input" placeholder="Ej: Entregar fase 3 de psicología, responder mensajes..." required
+              class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:border-cope-blue">
+            <select id="eisenhower-quadrant" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-slate-50 font-medium">
+              <option value="q1">1. Hacer YA (Urgente e Importante)</option>
+              <option value="q2">2. Planificar (No urgente, pero Importante)</option>
+              <option value="q3">3. Delegar / Acotar (Urgente, poco Importante)</option>
+              <option value="q4">4. Eliminar / Posponer (Ni urgente ni Importante)</option>
+            </select>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-cope-navy hover:bg-cope-blue text-white text-sm font-semibold transition cursor-pointer shrink-0">
+              + Agregar
+            </button>
+          </form>
+
+          <!-- 4 Cuadrantes -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-display font-bold text-rose-900 text-sm">1. HACER AHORA (Urgente + Importante)</h4>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-200 text-rose-900">Crisis / Plazos hoy</span>
+              </div>
+              <p class="text-xs text-rose-700 mb-3">Tareas críticas que requieren atención inmediata.</p>
+              <ul id="list-q1" class="space-y-2 min-h-[70px]"></ul>
+            </div>
+
+            <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-display font-bold text-emerald-900 text-sm">2. PLANIFICAR (No Urgente + Importante)</h4>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">Bienestar y Metas</span>
+              </div>
+              <p class="text-xs text-emerald-700 mb-3">Lo que evita el estrés futuro: estudiar con tiempo, descansar, hábitos.</p>
+              <ul id="list-q2" class="space-y-2 min-h-[70px]"></ul>
+            </div>
+
+            <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-display font-bold text-amber-900 text-sm">3. DELEGAR O ACOTAR (Urgente + No Importante)</h4>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">Interrupciones</span>
+              </div>
+              <p class="text-xs text-amber-700 mb-3">Favores de otros, notificaciones o demandas que quitan foco.</p>
+              <ul id="list-q3" class="space-y-2 min-h-[70px]"></ul>
+            </div>
+
+            <div class="rounded-2xl bg-slate-100 border border-slate-200 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-display font-bold text-slate-800 text-sm">4. SOLTAR / REDUCIR (Ni Urgente ni Importante)</h4>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Distractores</span>
+              </div>
+              <p class="text-xs text-slate-600 mb-3">Scroll infinito en redes, preocupaciones improductivas.</p>
+              <ul id="list-q4" class="space-y-2 min-h-[70px]"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- HERRAMIENTA 2: CULPA VS RESPONSABILIDAD -->
+        <div id="tool-panel-semaforo" class="tool-panel hidden space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <h3 class="font-display text-xl font-bold text-cope-navy">Semáforo: De la Culpa Paralizante a la Responsabilidad Activa</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              <strong>¿Cuándo usarla?</strong> Cuando el usuario se castiga por errores pasados ("soy un fracaso", "todo lo hago mal") y eso le impide avanzar. La culpa mira al pasado con castigo; la responsabilidad mira al presente con capacidad de acción.
+            </p>
+          </div>
+
+          <!-- Simulador de Reencuadre -->
+          <div class="bg-cope-cream rounded-2xl p-5 border border-slate-200 space-y-4">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+              Prueba transformar una frase de autocrítica del usuario:
+            </label>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input type="text" id="guilt-input" placeholder="Escribe una frase de culpa (ej: Perdí el parcial, no sirvo para estudiar)..." 
+                class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-cope-blue">
+              <button onclick="reframeGuilt()" class="px-5 py-2.5 rounded-xl bg-cope-sage hover:bg-emerald-700 text-white text-sm font-semibold transition cursor-pointer shrink-0">
+                Reencuadrar en Sesión
+              </button>
+            </div>
+
+            <div id="guilt-result" class="hidden grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+              <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                <span class="text-xs font-bold text-rose-700 uppercase block mb-1">🔴 Zona de Culpa (Parálisis)</span>
+                <p id="guilt-red-text" class="text-sm text-rose-950 font-medium"></p>
+              </div>
+              <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                <span class="text-xs font-bold text-amber-700 uppercase block mb-1">🟡 Pausa de Validación</span>
+                <p class="text-sm text-amber-950">Es natural sentir frustración cuando algo no sale como esperábamos, pero un resultado no define tu valor como persona.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                <span class="text-xs font-bold text-emerald-700 uppercase block mb-1">🟢 Responsabilidad (Acción)</span>
+                <p id="guilt-green-text" class="text-sm text-emerald-950 font-medium"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ejemplos Predefinidos -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
+              <span class="text-xs font-bold text-rose-600">❌ Frase desde la Culpa:</span>
+              <p class="text-sm font-medium text-slate-800">"Siempre dejo todo para última hora, soy súper irresponsable y nunca voy a cambiar."</p>
+              <span class="text-xs font-bold text-emerald-700 block pt-1">✅ Pregunta de Responsabilidad:</span>
+              <p class="text-sm text-slate-700">"¿Qué obstáculo específico te hizo postergar esta semana y qué bloque de 20 minutos puedes reservar hoy?"</p>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
+              <span class="text-xs font-bold text-rose-600">❌ Frase desde la Culpa:</span>
+              <p class="text-sm font-medium text-slate-800">"Si mi familia está mal es porque yo no hago lo suficiente por ellos."</p>
+              <span class="text-xs font-bold text-emerald-700 block pt-1">✅ Pregunta de Responsabilidad:</span>
+              <p class="text-sm text-slate-700">"De toda esta situación familiar, ¿qué parte realmente te corresponde a ti y qué parte pertenece a las decisiones de otros adultos?"</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HERRAMIENTA 3: TERMÓMETRO EMOCIONAL Y RESPIRACIÓN 4-7-8 -->
+        <div id="tool-panel-regulacion" class="tool-panel hidden space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <h3 class="font-display text-xl font-bold text-cope-navy">Termómetro Emocional y Pausa de Regulación</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              <strong>¿Cuándo usarla?</strong> Si el usuario llega agitado, llorando, con ansiedad elevada o bloqueo mental. Primero regulamos el sistema nervioso; luego conversamos.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+            <!-- Respiración 4-7-8 Animada -->
+            <div class="bg-cope-sky/60 rounded-3xl p-6 border border-blue-100 flex flex-col items-center text-center">
+              <h4 class="font-display font-bold text-cope-navy text-base mb-1">Respiración Guiada 4 - 7 - 8</h4>
+              <p class="text-xs text-slate-600 mb-6">Comparte pantalla y realiza 2 o 3 ciclos junto con el usuario.</p>
+
+              <div class="relative w-44 h-44 flex items-center justify-center my-2">
+                <div id="breath-circle" class="breath-circle w-28 h-28 rounded-full bg-emerald-500/80 flex items-center justify-center text-white font-display font-bold text-sm shadow-lg px-2">
+                  <span id="breath-label">Listo</span>
+                </div>
+              </div>
+
+              <p id="breath-instruction" class="text-sm font-medium text-cope-navy mt-4 min-h-[24px]">
+                Presiona iniciar para comenzar el ritmo de calma.
+              </p>
+
+              <div class="flex gap-3 mt-4">
+                <button id="breath-start-btn" onclick="toggleBreathing()" class="px-5 py-2.5 rounded-xl bg-cope-navy hover:bg-cope-blue text-white text-sm font-semibold transition cursor-pointer">
+                  Iniciar Respiración
+                </button>
+              </div>
+            </div>
+
+            <!-- Técnica Grounding 5-4-3-2-1 -->
+            <div class="space-y-3">
+              <h4 class="font-display font-bold text-cope-navy text-base">Anclaje Sensorial (Grounding 5-4-3-2-1)</h4>
+              <p class="text-xs text-slate-600">Ideal para traer al usuario al presente cuando sus pensamientos anticipan catástrofes:</p>
+
+              <div class="space-y-2">
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="w-8 h-8 rounded-lg bg-cope-navy text-white font-bold flex items-center justify-center text-sm shrink-0">5</span>
+                  <p class="text-xs sm:text-sm text-slate-700"><strong>Cosas que puedes VER</strong> ahora mismo a tu alrededor.</p>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="w-8 h-8 rounded-lg bg-cope-blue text-white font-bold flex items-center justify-center text-sm shrink-0">4</span>
+                  <p class="text-xs sm:text-sm text-slate-700"><strong>Cosas que puedes TOCAR</strong> (la textura de tu ropa, la mesa, tus pies en el suelo).</p>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="w-8 h-8 rounded-lg bg-cope-sage text-white font-bold flex items-center justify-center text-sm shrink-0">3</span>
+                  <p class="text-xs sm:text-sm text-slate-700"><strong>Sonidos que puedes ESCUCHAR</strong> (cercanos o lejanos).</p>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shrink-0">2</span>
+                  <p class="text-xs sm:text-sm text-slate-700"><strong>Olores que puedes PERCIBIR</strong> en este espacio.</p>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="w-8 h-8 rounded-lg bg-amber-600 text-white font-bold flex items-center justify-center text-sm shrink-0">1</span>
+                  <p class="text-xs sm:text-sm text-slate-700"><strong>Cualidad o fortaleza tuya</strong> que reconoces hoy por estar aquí.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HERRAMIENTA 4: MAPA DE REDES Y ÁREAS VITALES -->
+        <div id="tool-panel-redes" class="tool-panel hidden space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <h3 class="font-display text-xl font-bold text-cope-navy">Enfoque Sistémico: Termómetro de Áreas y Redes de Apoyo</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              <strong>¿Cuándo usarla?</strong> Para comprender al usuario en su contexto ecológico (Bronfenbrenner) e identificar qué áreas necesitan equilibrio y con quiénes cuenta.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Sliders de Áreas Vitales -->
+            <div class="space-y-4 bg-cope-cream p-5 rounded-2xl border border-slate-200">
+              <h4 class="font-display font-bold text-slate-800 text-sm">Evaluación Rápida de Equilibrio Vital (1 a 10)</h4>
+              <div class="space-y-3" id="life-areas-sliders">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Académico / Laboral</span>
+                    <span id="val-acad" class="text-cope-blue">6/10</span>
+                  </div>
+                  <input type="range" min="1" max="10" value="6" oninput="document.getElementById('val-acad').textContent = this.value + '/10'" class="w-full accent-cope-navy cursor-pointer">
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Bienestar Emocional y Descanso</span>
+                    <span id="val-emoc" class="text-cope-blue">4/10</span>
+                  </div>
+                  <input type="range" min="1" max="10" value="4" oninput="document.getElementById('val-emoc').textContent = this.value + '/10'" class="w-full accent-cope-sage cursor-pointer">
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Vínculos Familiares y Sociales</span>
+                    <span id="val-fam" class="text-cope-blue">7/10</span>
+                  </div>
+                  <input type="range" min="1" max="10" value="7" oninput="document.getElementById('val-fam').textContent = this.value + '/10'" class="w-full accent-cope-navy cursor-pointer">
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Propósito y Motivación Personal</span>
+                    <span id="val-prop" class="text-cope-blue">5/10</span>
+                  </div>
+                  <input type="range" min="1" max="10" value="5" oninput="document.getElementById('val-prop').textContent = this.value + '/10'" class="w-full accent-cope-sage cursor-pointer">
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 italic pt-1">
+                Tip para el practicante: Pregunta "¿Qué necesitaría pasar para que el área más baja suba apenas 1 o 2 puntos esta semana?"
+              </p>
+            </div>
+
+            <!-- Mapeo de Redes -->
+            <div class="space-y-3">
+              <h4 class="font-display font-bold text-slate-800 text-sm">Niveles de Red de Apoyo a Explorar</h4>
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <strong class="text-xs font-bold text-emerald-900 block">1. Microsistema Cercano (Confianza directa)</strong>
+                <p class="text-xs text-emerald-800 mt-0.5">Familiares, pareja, amigos íntimos o compañeros con quienes puede desahogarse sin sentirse juzgado.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+                <strong class="text-xs font-bold text-sky-900 block">2. Red Institucional y Académica (UNAD / COPE)</strong>
+                <p class="text-xs text-sky-800 mt-0.5">Tutores, consejería académica, bienestar universitario, monitores y el espacio mismo de acompañamiento COPE.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                <strong class="text-xs font-bold text-amber-900 block">3. Red Comunitaria y Profesional</strong>
+                <p class="text-xs text-amber-800 mt-0.5">EPS, líneas de atención en salud mental (ej. Línea 106 / 192 en Colombia), grupos culturales, deportivos o comunitarios.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 4. CAJA DE PREGUNTAS PODEROSAS ==================== -->
+    <section id="tab-preguntas" class="tab-section hidden fade-in space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-cope-sage">Comunicación Terapéutica y Formativa</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-cope-navy mt-1">Caja de Preguntas Poderosas y Respuestas Asertivas</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">
+          ¿Qué responder cuando el usuario se bloquea, se culpa o espera que le resuelvas la vida? Filtra por situación y compara qué evitar vs. cómo intervenir.
+        </p>
+      </div>
+
+      <!-- Filtros por Escenario -->
+      <div class="flex flex-wrap gap-2" id="scenario-filters">
+        <button onclick="filterScenarios('todos')" data-cat="todos" class="scenario-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-cope-navy text-white transition cursor-pointer">
+          Todos los escenarios
+        </button>
+        <button onclick="filterScenarios('silencio')" data-cat="silencio" class="scenario-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          Usuario silencioso / resistente
+        </button>
+        <button onclick="filterScenarios('desmotivacion')" data-cat="desmotivacion" class="scenario-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          Desmotivación o bloqueo
+        </button>
+        <button onclick="filterScenarios('sobrecarga')" data-cat="sobrecarga" class="scenario-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          Sobrecarga académica / laboral
+        </button>
+        <button onclick="filterScenarios('culpa')" data-cat="culpa" class="scenario-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          Autocrítica / Culpa excesiva
+        </button>
+        <button onclick="filterScenarios('dependencia')" data-cat="dependencia" class="scenario-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          Pide que le resuelvan todo
+        </button>
+      </div>
+
+      <!-- Grid de Tarjetas de Preguntas -->
+      <div id="questions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Renderizado por JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 5. VIDEOTECA Y CÁPSULAS FORMATIVAS ==================== -->
+    <section id="tab-videoteca" class="tab-section hidden fade-in space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cope-sage">Aprendizaje Audiovisual</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-cope-navy mt-1">Videoteca y Cápsulas Formativas</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            Material seleccionado para fortalecer tus habilidades de escucha, primeros auxilios psicológicos y orientación. También puedes alimentar este repositorio con nuevos enlaces.
+          </p>
+        </div>
+
+        <button onclick="toggleVideoForm()" class="px-4 py-2.5 rounded-xl bg-cope-sage hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center gap-2 shrink-0 cursor-pointer shadow-xs">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          Agregar Video / Recurso
+        </button>
+      </div>
+
+      <!-- Formulario Colapsable para Agregar Video -->
+      <div id="add-video-form-container" class="hidden bg-white rounded-2xl border border-emerald-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-bold text-cope-navy text-base">Compartir nuevo recurso audiovisual en COPE Conecta</h3>
+          <button onclick="toggleVideoForm()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="addNewVideo(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Título de la cápsula o video *</label>
+            <input type="text" id="vid-title" required placeholder="Ej: Cómo aplicar la escucha reflexiva" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Categoría *</label>
+            <select id="vid-category" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white">
+              <option value="Escucha Activa y Empatía">Escucha Activa y Empatía</option>
+              <option value="Primeros Auxilios Psicológicos">Primeros Auxilios Psicológicos</option>
+              <option value="Gestión del Tiempo y Hábitos">Gestión del Tiempo y Hábitos</option>
+              <option value="Comunicación Asertiva">Comunicación Asertiva</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Enlace de YouTube *</label>
+            <input type="url" id="vid-url" required placeholder="https://www.youtube.com/watch?v=..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Punto clave aplicable a sesión *</label>
+            <input type="text" id="vid-takeaway" required placeholder="Ej: Validar la emoción antes de dar sugerencias." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+          </div>
+          <div class="md:col-span-2 flex justify-end gap-2">
+            <button type="button" onclick="toggleVideoForm()" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-cope-navy text-white text-sm font-semibold hover:bg-cope-blue cursor-pointer">Guardar en Videoteca</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filtro de Categorías de Video -->
+      <div class="flex flex-wrap gap-2" id="video-category-filters">
+        <button onclick="filterVideos('todos')" data-vcat="todos" class="video-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-cope-navy text-white cursor-pointer">Todos</button>
+        <button onclick="filterVideos('Escucha Activa y Empatía')" data-vcat="Escucha Activa y Empatía" class="video-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">Escucha Activa y Empatía</button>
+        <button onclick="filterVideos('Primeros Auxilios Psicológicos')" data-vcat="Primeros Auxilios Psicológicos" class="video-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">Primeros Auxilios Psicológicos</button>
+        <button onclick="filterVideos('Gestión del Tiempo y Hábitos')" data-vcat="Gestión del Tiempo y Hábitos" class="video-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">Gestión del Tiempo y Hábitos</button>
+        <button onclick="filterVideos('Comunicación Asertiva')" data-vcat="Comunicación Asertiva" class="video-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">Comunicación Asertiva</button>
+      </div>
+
+      <!-- Grid de Videos -->
+      <div id="videos-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Renderizado dinámico -->
+      </div>
+    </section>
+
+    <!-- ==================== 6. DECÁLOGO Y BITÁCORA RÁPIDA ==================== -->
+    <section id="tab-decalogo" class="tab-section hidden fade-in space-y-8">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-cope-sage">Sabiduría Práctica</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-cope-navy mt-1">Decálogo de Acertamiento y Bitácora Rápida</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">
+          Diez principios de oro construidos desde la experiencia en campo y un espacio privado para preparar tus apuntes de sesión.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Columna Decálogo (7 cols) -->
+        <div class="lg:col-span-7 space-y-3" id="decalogue-list">
+          <!-- Renderizado por JS -->
+        </div>
+
+        <!-- Columna Bitácora Rápida (5 cols) -->
+        <div class="lg:col-span-5">
+          <div class="sticky top-6 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="p-2 rounded-xl bg-amber-100 text-amber-700"><i data-lucide="notebook-pen" class="w-5 h-5"></i></span>
+                <div>
+                  <h3 class="font-display font-bold text-cope-navy text-base">Bitácora Rápida del Practicante</h3>
+                  <p class="text-[11px] text-slate-500">Se guarda automáticamente en tu navegador</p>
+                </div>
+              </div>
+              <span id="notes-status" class="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+                Guardado
+              </span>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Alias / Iniciales del Usuario (Cuidar confidencialidad)</label>
+                <input type="text" id="note-alias" oninput="saveQuickNotes()" placeholder="Ej: Usuario M.R. - Sesión #2" 
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-cope-blue">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Objetivo y Herramienta a utilizar hoy</label>
+                <textarea id="note-objective" rows="3" oninput="saveQuickNotes()" placeholder="Ej: Trabajar sobrecarga académica con la Matriz de Eisenhower y validar avance de la semana pasada..."
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-cope-blue"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Observaciones, logros y compromisos acordados</label>
+                <textarea id="note-observations" rows="5" oninput="saveQuickNotes()" placeholder="Anota aquí ideas clave para luego redactar tu informe o bitácora oficial de prácticas..."
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-cope-blue"></textarea>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="copyQuickNotes()" class="flex-1 py-2.5 px-4 rounded-xl bg-cope-navy hover:bg-cope-blue text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                Copiar Resumen
+              </button>
+              <button onclick="clearQuickNotes()" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-semibold transition cursor-pointer">
+                Limpiar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // ==================== ESTADO Y DATOS INICIALES ====================
+    const CHECKLIST_ITEMS = [
+      { id: 'chk1', text: 'Revisé la bitácora o apuntes de la sesión anterior para dar continuidad.' },
+      { id: 'chk2', text: 'Definí un objetivo flexible y tengo a la mano 1 o 2 herramientas prácticas.' },
+      { id: 'chk3', text: 'Verifiqué que mi espacio sea tranquilo, privado y con buena conexión/audio.' },
+      { id: 'chk4', text: 'Hice una pausa personal de 2 minutos para disponer mi escucha sin afán.' },
+      { id: 'chk5', text: 'Tengo claros los límites de mi rol formativo y las rutas de remisión por si se requieren.' }
+    ];
+
+    const SESSION_PLANS = {
+      encuadre: {
+        title: "Primera Sesión: Encuadre, Vínculo y Exploración Inicial",
+        objective: "Generar un clima de confianza, explicar el alcance del acompañamiento psicosocial en COPE y explorar el motivo de consulta.",
+        f1: "Bienvenida cálida. Explicación clara de qué es COPE (acompañamiento formativo, confidencialidad y compromiso mutuo). Pregunta rompehielo: '¿Qué te motivó a aceptar este espacio?'",
+        f2: "Escucha abierta sobre su momento actual (académico, familiar, emocional). Identificar expectativas: '¿Cómo sabrías al final de estas sesiones que este espacio valió la pena?'",
+        f3: "Mapeo rápido de áreas vitales para visualizar fortalezas y áreas que requieren apoyo prioritario.",
+        f4: "Acordar el foco de trabajo para las próximas sesiones, confirmar horario y cerrar destacando el paso valiente de iniciar el proceso."
+      },
+      tiempo: {
+        title: "Gestión del Tiempo, Procrastinación y Sobrecarga",
+        objective: "Ayudar al usuario a pasar de la sensación de caos a una priorización realista y manejable.",
+        f1: "Chequeo emocional rápido: 'Del 1 al 10, ¿qué tan saturada sientes tu mente hoy?'",
+        f2: "Identificar qué tareas generan mayor bloqueo y distinguir entre falta de tiempo vs. agotamiento emocional o perfeccionismo.",
+        f3: "Aplicar en pantalla compartida la Matriz de Eisenhower con sus pendientes reales de la semana. Seleccionar solo 1 o 2 tareas del Cuadrante 1 y 2.",
+        f4: "Compromiso concreto con técnica de bloques cortos (ej. 25 min de enfoque + 5 de descanso) para las próximas 48 horas."
+      },
+      emocional: {
+        title: "Regulación Emocional, Ansiedad y Estrés",
+        objective: "Brindar contención empática, normalizar la respuesta emocional y entrenar una técnica práctica de autorregulación.",
+        f1: "Acogida pausada y validación sin prisa. Si llega muy agitado, realizar 2 ciclos de respiración 4-7-8 antes de profundizar.",
+        f2: "Explorar qué situaciones disparan el malestar y cómo lo siente en el cuerpo y en sus pensamientos.",
+        f3: "Practicar juntos el ejercicio de Grounding 5-4-3-2-1 y construir una 'lista de primeros auxilios personales' (qué le ayuda a calmarse).",
+        f4: "Elegir una señal de alerta temprana para aplicar la pausa esta semana y cerrar verificando cómo se siente respecto al inicio."
+      },
+      culpa: {
+        title: "Autocrítica, Culpa vs. Responsabilidad Personal",
+        objective: "Transformar el diálogo interno punitivo en acciones constructivas enfocadas en lo que sí está bajo su control.",
+        f1: "Saludo empático y revisión de logros pequeños desde el último encuentro.",
+        f2: "Identificar frases de autoexigencia o culpa ('todo es mi culpa', 'debí haber hecho más') y explorar de dónde viene esa exigencia.",
+        f3: "Utilizar el Semáforo de Culpa vs. Responsabilidad para reescribir dos pensamientos autocríticos en preguntas de acción.",
+        f4: "Definir un gesto de autocompasión o límite sano para practicar durante la semana."
+      },
+      proyecto: {
+        title: "Proyecto de Vida, Motivación y Toma de Decisiones",
+        objective: "Reconectar al usuario con su propósito personal y descomponer metas grandes en pasos alcanzables.",
+        f1: "Dinámica de inicio: 'Si tu vida actual fuera el capítulo de un libro, ¿qué título le pondrías?'",
+        f2: "Explorar valores personales, redes de apoyo disponibles y temores frente a las decisiones actuales.",
+        f3: "Revisar el Mapa de Redes y Áreas Vitales para identificar recursos externos e internos con los que ya cuenta.",
+        f4: "Establecer una meta SMART pequeña (específica y alcanzable) para dar el primer paso esta semana."
+      }
+    };
+
+    const QUESTIONS_DATA = [
+      {
+        category: 'silencio',
+        label: 'Usuario silencioso o resistente',
+        avoid: '¿Por qué no me cuentas nada? Si no hablas no te puedo ayudar.',
+        powerful: 'Noto que hoy puede ser difícil poner en palabras lo que sientes, y está bien. Si quieres, podemos empezar por algo muy puntual: ¿qué fue lo más pesado de tu semana?',
+        why: 'Elimina la presión, valida el silencio como algo legítimo y ofrece una pregunta concreta de baja amenaza.'
+      },
+      {
+        category: 'silencio',
+        label: 'Usuario silencioso o resistente',
+        avoid: '¿Todo bien? ¿Seguro que no te pasa nada?',
+        powerful: 'A veces uno dice "todo bien" por costumbre para no preocupar a otros. Aquí no tienes que cargar con todo solo: ¿qué porcentaje de ese "todo bien" es real hoy?',
+        why: 'Desactiva la respuesta automática con calidez y humor suave, invitando a la honestidad sin invadir.'
+      },
+      {
+        category: 'desmotivacion',
+        label: 'Desmotivación o bloqueo',
+        avoid: 'Tienes que echarle ganas, mira todo lo que has logrado, no te rindas.',
+        powerful: 'Cuando la motivación baja, exigirnos al 100% suele frustrarnos más. Si hoy solo tuvieras energía para hacer el 20%, ¿qué sería lo único que valdría la pena hacer?',
+        why: 'Evita el positivismo tóxico y reduce la barrera de acción a un paso mínimo manejable.'
+      },
+      {
+        category: 'sobrecarga',
+        label: 'Sobrecarga académica / laboral',
+        avoid: 'Es que te organizas mal, deberías madrugar más y dejar el celular.',
+        powerful: 'Tienes muchas demandas ocurriendo al mismo tiempo y es lógico que te sientas saturado. Si pusiéramos todo sobre la mesa, ¿qué tarea puedes soltar o posponer hoy sin que pase nada grave?',
+        why: 'Sustituye el juicio moral por una mirada estratégica de priorización junto al usuario.'
+      },
+      {
+        category: 'culpa',
+        label: 'Autocrítica / Culpa excesiva',
+        avoid: 'No digas que no sirves para nada, tú eres muy inteligente.',
+        powerful: 'Escucho que estás siendo muy duro contigo mismo por este resultado. Si un buen amigo tuyo estuviera pasando exactamente por esto, ¿qué le dirías tú?',
+        why: 'El descentramiento cognitivo ayuda al usuario a activar su propia empatía y perspectiva realista.'
+      },
+      {
+        category: 'dependencia',
+        label: 'Pide que le resuelvan todo',
+        avoid: 'Lo que yo haría en tu lugar es terminar con esa situación / elegir la opción A.',
+        powerful: 'Valoro mucho que confíes en mi opinión. Mi rol aquí es ayudarte a ver el panorama claro para que tú tomes la mejor decisión para ti: ¿qué pros y contras ves en cada camino?',
+        why: 'Mantiene el límite ético del rol, fomenta la autonomía del usuario y evita asumir el rol de "salvador".'
+      }
+    ];
+
+    const DEFAULT_VIDEOS = [
+      {
+        id: 'v1',
+        title: 'El poder de la empatía vs. la simpatía (Brené Brown)',
+        category: 'Escucha Activa y Empatía',
+        youtubeId: '1Evwgu369Jw',
+        url: 'https://www.youtube.com/watch?v=1Evwgu369Jw',
+        takeaway: 'La empatía no consiste en arreglar el problema con un "al menos...", sino en conectar con la emoción del otro y acompañarlo en su vulnerabilidad.'
+      },
+      {
+        id: 'v2',
+        title: 'Escucha Activa: Claves para conectar en una conversación',
+        category: 'Escucha Activa y Empatía',
+        youtubeId: 't2z9mdX1j4A',
+        url: 'https://www.youtube.com/watch?v=t2z9mdX1j4A',
+        takeaway: 'Prestar atención plena al lenguaje verbal y no verbal, validar y parafrasear antes de formular la siguiente pregunta.'
+      },
+      {
+        id: 'v3',
+        title: 'Primeros Auxilios Psicológicos (PAP): Guía práctica',
+        category: 'Primeros Auxilios Psicológicos',
+        youtubeId: 'ggHMMB4oovU',
+        url: 'https://www.youtube.com/watch?v=ggHMMB4oovU',
+        takeaway: 'Observar, escuchar y conectar: cómo brindar calma y contención básica cuando un usuario atraviesa un momento de crisis aguda.'
+      },
+      {
+        id: 'v4',
+        title: 'Cómo vencer la procrastinación y gestionar el tiempo',
+        category: 'Gestión del Tiempo y Hábitos',
+        youtubeId: 'arj7oStGLkU',
+        url: 'https://www.youtube.com/watch?v=arj7oStGLkU',
+        takeaway: 'Comprender que procrastinar suele ser un problema de regulación emocional frente a tareas abrumadoras, no simple pereza.'
+      }
+    ];
+
+    const DECALOGUE_ITEMS = [
+      { num: '01', title: 'Valida antes de orientar', desc: 'Ningún consejo o herramienta funciona si el usuario siente que no comprendiste su dolor o frustración.' },
+      { num: '02', title: 'No asumas el rol de salvador', desc: 'Tu tarea no es resolver la vida del usuario, sino acompañarlo a descubrir sus propios recursos para hacerlo.' },
+      { num: '03', title: 'Pregunta más, opina menos', desc: 'Una pregunta abierta bien formulada genera más reflexión que diez minutos de discurso.' },
+      { num: '04', title: 'Cuida el encuadre y el tiempo', desc: 'Respetar la hora de inicio y cierre modela límites sanos y profesionalismo.' },
+      { num: '05', title: 'Adapta el lenguaje al usuario', desc: 'Evita tecnicismos clínicos innecesarios; habla de forma clara, cercana y respetuosa.' },
+      { num: '06', title: 'Abraza los silencios', desc: 'No corras a llenar cada silencio incómodo; muchas veces el usuario está procesando una idea importante.' },
+      { num: '07', title: 'Observa lo no verbal', desc: 'El tono de voz, los suspiros, la postura o el evitar la mirada dicen tanto como las palabras.' },
+      { num: '08', title: 'Reconoce tus límites y remite', desc: 'Si identificas riesgo suicida, violencia o trastorno clínico severo, activa de inmediato la ruta con tu supervisor.' },
+      { num: '09', title: 'Registra con rigor y ética', desc: 'Lleva tus bitácoras al día con objetividad, protegiendo siempre la identidad y privacidad del usuario.' },
+      { num: '10', title: 'Cuida tu propia salud mental', desc: 'Para sostener emocionalmente a otros, necesitas espacios de descarga, supervisión y autocuidado personal.' }
+    ];
+
+    // Estado en memoria + localStorage
+    let checklistState = JSON.parse(localStorage.getItem('cope_checklist')) || {};
+    let eisenhowerTasks = JSON.parse(localStorage.getItem('cope_eisenhower')) || [
+      { id: 1, text: 'Entregar actividad colaborativa que vence hoy', quad: 'q1' },
+      { id: 2, text: 'Organizar horario de estudio semanal (30 min/día)', quad: 'q2' },
+      { id: 3, text: 'Responder mensajes no urgentes en horario de estudio', quad: 'q3' },
+      { id: 4, text: 'Revisar redes sociales antes de dormir', quad: 'q4' }
+    ];
+    let videosList = JSON.parse(localStorage.getItem('cope_videos')) || DEFAULT_VIDEOS;
+    let currentVideoCategory = 'todos';
+    let currentScenarioCategory = 'todos';
+
+    // ==================== INICIALIZACIÓN ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderChecklist();
+      generateSessionPlan();
+      renderEisenhower();
+      renderQuestions();
+      renderVideos();
+      renderDecalogue();
+      loadQuickNotes();
+
+      // Mobile menu listener
+      document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+
+      // Buscador global en vivo
+      document.getElementById('global-search').addEventListener('input', handleGlobalSearch);
+    });
+
+    // ==================== NAVEGACIÓN Y BÚSQUEDA ====================
+    function navigateTo(tabId) {
+      // Ocultar todas las secciones
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      // Mostrar sección elegida
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('fade-in');
+        void target.offsetWidth; // trigger reflow
+        target.classList.add('fade-in');
+      }
+
+      // Actualizar botones nav
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-white/15', 'text-white', 'shadow-xs');
+          btn.classList.remove('text-blue-100');
+        } else {
+          btn.classList.remove('bg-white/15', 'text-white', 'shadow-xs');
+          btn.classList.add('text-blue-100');
+        }
+      });
+
+      // Cerrar menú móvil si está abierto
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileMenu();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobile-overlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    function handleGlobalSearch(e) {
+      const term = e.target.value.toLowerCase().trim();
+      if (!term) return;
+
+      if (term.includes('matriz') || term.includes('tiempo') || term.includes('culpa') || term.includes('respir') || term.includes('red')) {
+        navigateTo('herramientas');
+        if (term.includes('culpa')) selectTool('semaforo');
+        else if (term.includes('respir') || term.includes('ansiedad')) selectTool('regulacion');
+        else if (term.includes('red')) selectTool('redes');
+        else selectTool('eisenhower');
+      } else if (term.includes('pregunta') || term.includes('frase') || term.includes('silencio') || term.includes('evitar')) {
+        navigateTo('preguntas');
+      } else if (term.includes('video') || term.includes('empatia') || term.includes('auxilio')) {
+        navigateTo('videoteca');
+      } else if (term.includes('plan') || term.includes('estructura') || term.includes('encuadre')) {
+        navigateTo('estructura');
+      } else if (term.includes('bitacora') || term.includes('decalogo') || term.includes('nota')) {
+        navigateTo('decalogo');
+      }
+    }
+
+    // ==================== 1. CHECKLIST PRE-SESIÓN ====================
+    function renderChecklist() {
+      const container = document.getElementById('pre-session-checklist');
+      let completedCount = 0;
+
+      container.innerHTML = CHECKLIST_ITEMS.map(item => {
+        const isChecked = !!checklistState[item.id];
+        if (isChecked) completedCount++;
+        return `
+          <label class="flex items-start gap-3.5 p-3.5 rounded-2xl border ${isChecked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50/70 border-slate-200/80 hover:bg-slate-100/70'} cursor-pointer transition select-none">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" 
+              class="mt-0.5 w-5 h-5 rounded-md accent-cope-sage cursor-pointer shrink-0">
+            <span class="text-sm ${isChecked ? 'line-through text-slate-500' : 'text-slate-800 font-medium'}">${item.text}</span>
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('checklist-counter').textContent = `${completedCount} / ${CHECKLIST_ITEMS.length} listos`;
+    }
+
+    function toggleChecklistItem(id) {
+      checklistState[id] = !checklistState[id];
+      localStorage.setItem('cope_checklist', JSON.stringify(checklistState));
+      renderChecklist();
+      if (Object.values(checklistState).filter(Boolean).length === CHECKLIST_ITEMS.length) {
+        showToast('¡Excelente! Estás listo/a para iniciar una gran sesión.');
+      }
+    }
+
+    function resetChecklist() {
+      checklistState = {};
+      localStorage.setItem('cope_checklist', JSON.stringify(checklistState));
+      renderChecklist();
+      showToast('Checklist reiniciado para tu próxima sesión.');
+    }
+
+    // ==================== 2. GENERADOR DE PLAN DE SESIÓN ====================
+    function generateSessionPlan() {
+      const goalKey = document.getElementById('session-goal').value;
+      const duration = parseInt(document.getElementById('session-duration').value, 10);
+      const plan = SESSION_PLANS[goalKey];
+
+      // Cálculo proporcional de tiempos
+      const t1 = Math.round(duration * 0.15);
+      const t2 = Math.round(duration * 0.35);
+      const t3 = Math.round(duration * 0.35);
+      const t4 = duration - (t1 + t2 + t3);
+
+      const output = document.getElementById('generated-plan-output');
+      output.innerHTML = `
+        <div class="border-b border-slate-200 pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-display font-bold text-lg text-cope-navy">${plan.title}</h4>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-cope-navy text-white">Duración Total: ${duration} min</span>
+          </div>
+          <p class="text-sm text-slate-600 mt-1"><strong>Propósito:</strong> ${plan.objective}</p>
+        </div>
+
+        <div class="space-y-3 text-sm">
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200/80">
+            <span class="text-xs font-bold text-sky-700 uppercase">1. Encuadre y Apertura (${t1} min)</span>
+            <p class="text-slate-700 mt-1">${plan.f1}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200/80">
+            <span class="text-xs font-bold text-indigo-700 uppercase">2. Exploración y Focalización (${t2} min)</span>
+            <p class="text-slate-700 mt-1">${plan.f2}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200/80">
+            <span class="text-xs font-bold text-emerald-700 uppercase">3. Desarrollo / Herramienta Práctica (${t3} min)</span>
+            <p class="text-slate-700 mt-1">${plan.f3}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200/80">
+            <span class="text-xs font-bold text-amber-700 uppercase">4. Cierre y Micro-Compromiso (${t4} min)</span>
+            <p class="text-slate-700 mt-1">${plan.f4}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyGeneratedPlan() {
+      const output = document.getElementById('generated-plan-output');
+      copyTextToClipboard(output.innerText);
+      showToast('Esquema de sesión copiado al portapapeles.');
+    }
+
+    // ==================== 3. BANCO DE HERRAMIENTAS ====================
+    function selectTool(toolKey) {
+      document.querySelectorAll('.tool-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tool-panel-${toolKey}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tool-selector-btn').forEach(btn => {
+        btn.classList.remove('border-2', 'border-cope-navy', 'shadow-sm');
+        btn.classList.add('border', 'border-slate-200');
+      });
+      const activeBtn = document.getElementById(`btn-tool-${toolKey}`);
+      activeBtn.classList.remove('border', 'border-slate-200');
+      activeBtn.classList.add('border-2', 'border-cope-navy', 'shadow-sm');
+    }
+
+    // 3.1 Matriz de Eisenhower
+    function renderEisenhower() {
+      ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+        const ul = document.getElementById(`list-${q}`);
+        const tasks = eisenhowerTasks.filter(t => t.quad === q);
+        if (tasks.length === 0) {
+          ul.innerHTML = `<li class="text-xs text-slate-400 italic py-2">Sin tareas en este cuadrante.</li>`;
+        } else {
+          ul.innerHTML = tasks.map(t => `
+            <li class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200/80 text-xs font-medium text-slate-800 shadow-2xs">
+              <span>${escapeHtml(t.text)}</span>
+              <button onclick="removeEisenhowerTask(${t.id})" class="text-slate-400 hover:text-rose-600 cursor-pointer shrink-0" title="Eliminar">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </li>
+          `).join('');
+        }
+      });
+      lucide.createIcons();
+    }
+
+    function addEisenhowerTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('eisenhower-input');
+      const quad = document.getElementById('eisenhower-quadrant').value;
+      if (!input.value.trim()) return;
+
+      eisenhowerTasks.push({
+        id: Date.now(),
+        text: input.value.trim(),
+        quad
+      });
+      localStorage.setItem('cope_eisenhower', JSON.stringify(eisenhowerTasks));
+      input.value = '';
+      renderEisenhower();
+      showToast('Tarea agregada a la matriz.');
+    }
+
+    function removeEisenhowerTask(id) {
+      eisenhowerTasks = eisenhowerTasks.filter(t => t.id !== id);
+      localStorage.setItem('cope_eisenhower', JSON.stringify(eisenhowerTasks));
+      renderEisenhower();
+    }
+
+    function resetEisenhowerDemo() {
+      eisenhowerTasks = [
+        { id: 1, text: 'Entregar actividad colaborativa que vence hoy', quad: 'q1' },
+        { id: 2, text: 'Organizar horario de estudio semanal (30 min/día)', quad: 'q2' },
+        { id: 3, text: 'Responder mensajes no urgentes en horario de estudio', quad: 'q3' },
+        { id: 4, text: 'Revisar redes sociales antes de dormir', quad: 'q4' }
+      ];
+      localStorage.setItem('cope_eisenhower', JSON.stringify(eisenhowerTasks));
+      renderEisenhower();
+      showToast('Ejemplos de práctica cargados.');
+    }
+
+    // 3.2 Semáforo Culpa vs Responsabilidad
+    function reframeGuilt() {
+      const input = document.getElementById('guilt-input').value.trim();
+      if (!input) {
+        showToast('Escribe primero una frase para reencuadrar.');
+        return;
+      }
+      document.getElementById('guilt-red-text').textContent = `"${input}"`;
+      document.getElementById('guilt-green-text').textContent = `"Esta situación me muestra algo que necesito ajustar. ¿Qué aprendizaje me deja y qué acción concreta está en mis manos hoy?"`;
+      document.getElementById('guilt-result').classList.remove('hidden');
+    }
+
+    // 3.3 Respiración 4-7-8
+    let breathingActive = false;
+    let breathingTimers = [];
+
+    function toggleBreathing() {
+      const btn = document.getElementById('breath-start-btn');
+      const circle = document.getElementById('breath-circle');
+      const label = document.getElementById('breath-label');
+      const instruction = document.getElementById('breath-instruction');
+
+      if (breathingActive) {
+        breathingActive = false;
+        breathingTimers.forEach(t => clearTimeout(t));
+        breathingTimers = [];
+        circle.className = 'breath-circle w-28 h-28 rounded-full bg-emerald-500/80 flex items-center justify-center text-white font-display font-bold text-sm shadow-lg px-2';
+        label.textContent = 'Listo';
+        instruction.textContent = 'Pausa detenida. Puedes reiniciar cuando gustes.';
+        btn.textContent = 'Iniciar Respiración';
+        return;
+      }
+
+      breathingActive = true;
+      btn.textContent = 'Detener';
+
+      function runCycle() {
+        if (!breathingActive) return;
+
+        // Inhalar 4s
+        circle.className = 'breath-circle breath-inhale w-28 h-28 rounded-full flex items-center justify-center text-white font-display font-bold text-sm shadow-lg px-2';
+        label.textContent = 'Inhala (4s)';
+        instruction.textContent = 'Toma aire suavemente por la nariz durante 4 segundos...';
+
+        const t1 = setTimeout(() => {
+          if (!breathingActive) return;
+          // Sostener 7s
+          circle.className = 'breath-circle breath-hold w-28 h-28 rounded-full flex items-center justify-center text-white font-display font-bold text-sm shadow-lg px-2';
+          label.textContent = 'Sostén (7s)';
+          instruction.textContent = 'Mantén el aire con calma sin tensionar los hombros...';
+
+          const t2 = setTimeout(() => {
+            if (!breathingActive) return;
+            // Exhalar 8s
+            circle.className = 'breath-circle breath-exhale w-28 h-28 rounded-full flex items-center justify-center text-white font-display font-bold text-sm shadow-lg px-2';
+            label.textContent = 'Exhala (8s)';
+            instruction.textContent = 'Suelta el aire despacio por la boca vaciando la tensión...';
+
+            const t3 = setTimeout(() => {
+              if (breathingActive) runCycle();
+            }, 8000);
+            breathingTimers.push(t3);
+          }, 7000);
+          breathingTimers.push(t2);
+        }, 4000);
+        breathingTimers.push(t1);
+      }
+
+      runCycle();
+    }
+
+    // ==================== 4. CAJA DE PREGUNTAS PODEROSAS ====================
+    function renderQuestions() {
+      const grid = document.getElementById('questions-grid');
+      const filtered = currentScenarioCategory === 'todos'
+        ? QUESTIONS_DATA
+        : QUESTIONS_DATA.filter(q => q.category === currentScenarioCategory);
+
+      grid.innerHTML = filtered.map((q, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-cope-sky text-cope-navy">
+              ${q.label}
+            </span>
+
+            <div class="p-3 rounded-xl bg-rose-50/80 border border-rose-100">
+              <span class="text-[11px] font-bold text-rose-700 uppercase block">❌ Qué evitar decir:</span>
+              <p class="text-xs sm:text-sm text-rose-950 mt-0.5">"${q.avoid}"</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200">
+              <span class="text-[11px] font-bold text-emerald-800 uppercase block">✅ Alternativa Asertiva / Pregunta Poderosa:</span>
+              <p class="text-sm font-semibold text-emerald-950 mt-1">"${q.powerful}"</p>
+            </div>
+
+            <p class="text-xs text-slate-600">
+              <strong class="text-slate-800">¿Por qué funciona?</strong> ${q.why}
+            </p>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 flex justify-end">
+            <button onclick="copyPowerfulQuestion(${idx})" class="text-xs font-semibold text-cope-blue hover:text-cope-navy flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              Copiar pregunta
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function filterScenarios(cat) {
+      currentScenarioCategory = cat;
+      document.querySelectorAll('.scenario-filter-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.add('bg-cope-navy', 'text-white');
+          btn.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-700');
+        } else {
+          btn.classList.remove('bg-cope-navy', 'text-white');
+          btn.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-700');
+        }
+      });
+      renderQuestions();
+    }
+
+    function copyPowerfulQuestion(index) {
+      const filtered = currentScenarioCategory === 'todos'
+        ? QUESTIONS_DATA
+        : QUESTIONS_DATA.filter(q => q.category === currentScenarioCategory);
+      copyTextToClipboard(filtered[index].powerful);
+      showToast('Pregunta poderosa copiada.');
+    }
+
+    // ==================== 5. VIDEOTECA FORMATIVA ====================
+    function renderVideos() {
+      const grid = document.getElementById('videos-grid');
+      const filtered = currentVideoCategory === 'todos'
+        ? videosList
+        : videosList.filter(v => v.category === currentVideoCategory);
+
+      grid.innerHTML = filtered.map(v => `
+        <article class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs flex flex-col">
+          <div class="aspect-video bg-slate-900 relative">
+            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${v.youtubeId}" 
+              title="${escapeHtml(v.title)}" frameborder="0" 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
+            </iframe>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">
+                  ${escapeHtml(v.category)}
+                </span>
+                <a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-cope-blue hover:underline flex items-center gap-1">
+                  Abrir en YouTube <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+              </div>
+              <h3 class="font-display font-bold text-slate-800 text-base">${escapeHtml(v.title)}</h3>
+            </div>
+
+            <div class="p-3 rounded-xl bg-cope-cream border border-slate-200/80 text-xs text-slate-700">
+              <strong class="text-cope-navy block mb-0.5">💡 Aplicación en sesión:</strong>
+              ${escapeHtml(v.takeaway)}
+            </div>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function filterVideos(cat) {
+      currentVideoCategory = cat;
+      document.querySelectorAll('.video-filter-btn').forEach(btn => {
+        if (btn.dataset.vcat === cat) {
+          btn.classList.add('bg-cope-navy', 'text-white');
+          btn.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-700');
+        } else {
+          btn.classList.remove('bg-cope-navy', 'text-white');
+          btn.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-700');
+        }
+      });
+      renderVideos();
+    }
+
+    function toggleVideoForm() {
+      document.getElementById('add-video-form-container').classList.toggle('hidden');
+    }
+
+    function extractYouTubeId(url) {
+      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+      const match = url.match(regExp);
+      return (match && match[2].length === 11) ? match[2] : null;
+    }
+
+    function addNewVideo(e) {
+      e.preventDefault();
+      const title = document.getElementById('vid-title').value.trim();
+      const category = document.getElementById('vid-category').value;
+      const url = document.getElementById('vid-url').value.trim();
+      const takeaway = document.getElementById('vid-takeaway').value.trim();
+
+      const youtubeId = extractYouTubeId(url);
+      if (!youtubeId) {
+        showToast('Por favor ingresa un enlace válido de YouTube.');
+        return;
+      }
+
+      videosList.unshift({
+        id: 'v_' + Date.now(),
+        title,
+        category,
+        youtubeId,
+        url,
+        takeaway
+      });
+
+      localStorage.setItem('cope_videos', JSON.stringify(videosList));
+      e.target.reset();
+      toggleVideoForm();
+      renderVideos();
+      showToast('Video agregado correctamente a la videoteca.');
+    }
+
+    // ==================== 6. DECÁLOGO Y BITÁCORA RÁPIDA ====================
+    function renderDecalogue() {
+      const container = document.getElementById('decalogue-list');
+      container.innerHTML = DECALOGUE_ITEMS.map(item => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start gap-4">
+          <span class="font-display font-extrabold text-lg text-cope-sage bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 shrink-0">
+            ${item.num}
+          </span>
+          <div>
+            <h4 class="font-display font-bold text-slate-800 text-sm sm:text-base">${item.title}</h4>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadQuickNotes() {
+      const saved = JSON.parse(localStorage.getItem('cope_quick_notes')) || {};
+      document.getElementById('note-alias').value = saved.alias || '';
+      document.getElementById('note-objective').value = saved.objective || '';
+      document.getElementById('note-observations').value = saved.observations || '';
+    }
+
+    function saveQuickNotes() {
+      const status = document.getElementById('notes-status');
+      status.textContent = 'Guardando...';
+
+      const data = {
+        alias: document.getElementById('note-alias').value,
+        objective: document.getElementById('note-objective').value,
+        observations: document.getElementById('note-observations').value
+      };
+      localStorage.setItem('cope_quick_notes', JSON.stringify(data));
+
+      setTimeout(() => {
+        status.textContent = 'Guardado';
+      }, 400);
+    }
+
+    function copyQuickNotes() {
+      const alias = document.getElementById('note-alias').value || 'Sin especificar';
+      const obj = document.getElementById('note-objective').value || 'Sin especificar';
+      const obs = document.getElementById('note-observations').value || 'Sin observaciones';
+
+      const summary = `BITÁCORA COPE CONECTA\nUsuario/Sesión: ${alias}\nObjetivo y Herramienta: ${obj}\nObservaciones y Compromisos:\n${obs}`;
+      copyTextToClipboard(summary);
+      showToast('Resumen de bitácora copiado al portapapeles.');
+    }
+
+    function clearQuickNotes() {
+      document.getElementById('note-alias').value = '';
+      document.getElementById('note-objective').value = '';
+      document.getElementById('note-observations').value = '';
+      saveQuickNotes();
+      showToast('Apuntes limpiados.');
+    }
+
+    // ==================== UTILIDADES ====================
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        console.error('Error al copiar:', err);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-cope-navy text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-white/10 flex items-center gap-2.5 fade-in';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
